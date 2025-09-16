@@ -1,0 +1,160 @@
+<!--
+    Copyright (C) 2014 Apigee Corporation
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+            http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Project coordinates -->
+    <groupId>apigee</groupId>
+    <artifactId>hello-world</artifactId>
+    <version>1.0</version>
+    <name>hello-world</name>
+    <packaging>pom</packaging>
+
+    <!-- Plugin repositories -->
+    <pluginRepositories>
+        <pluginRepository>
+            <id>central</id>
+            <name>Maven Plugin Repository</name>
+            <url>https://repo1.maven.org/maven2</url>
+            <layout>default</layout>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+            <releases>
+                <updatePolicy>never</updatePolicy>
+            </releases>
+        </pluginRepository>
+    </pluginRepositories>
+
+    <!-- Properties -->
+    <properties>
+        <main.basedir>${project.basedir}</main.basedir>
+    </properties>
+
+    <!-- Build configuration -->
+    <build>
+        <plugins>
+            <!-- Cleans target dir -->
+            <plugin>
+                <artifactId>maven-clean-plugin</artifactId>
+                <version>2.5</version>
+            </plugin>
+
+            <!-- Copies apiproxy folder into target/apiproxy -->
+            <plugin>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>2.6</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <overwrite>true</overwrite>
+                            <encoding>UTF-8</encoding>
+                            <echo message="basedir parent : ${basedir}"/>
+                            <outputDirectory>${basedir}/target/apiproxy</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>apiproxy</directory>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Apigee deployment plugin -->
+            <plugin>
+                <groupId>io.apigee.build-tools.enterprise4g</groupId>
+                <artifactId>apigee-edge-maven-plugin</artifactId>
+                <version>2.5.2</version>
+                <executions>
+                    <execution>
+                        <id>configure-bundle</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>configure</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>deploy-bundle</id>
+                        <phase>install</phase>
+                        <goals>
+                            <goal>deploy</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <!-- Profiles for different environments -->
+    <profiles>
+        <profile>
+            <id>eval</id>
+            <properties>
+                <apigee.profile>eval</apigee.profile>
+                <apigee.hosturl>https://apigee.googleapis.com</apigee.hosturl>
+                <apigee.apiversion>v1</apigee.apiversion>
+                <apigee.org>${org}</apigee.org>
+                <apigee.env>${env}</apigee.env>
+				<!-- 
+					Use the below tag only if the Apigee Organisation's environment has spaces created in it
+					For example if Apigee X account has a space named teatA in an env named eval then
+					Use below maven command to import API Proxy into Apigee space named teatA in an env named eval
+					mvn clean install -P eval -Dbearer=your-gcloud-access-token -Dapigee.space=teamA
+				-->
+                <!-- <apigee.space>${space}</apigee.space> -->
+                <apigee.authtype>oauth</apigee.authtype>
+                <apigee.bearer>${bearer}</apigee.bearer>
+                <!-- 
+					Either use <apigee.bearer>${bearer}</apigee.bearer> or 
+					use <apigee.serviceaccount.file>${file}</apigee.serviceaccount.file>
+					Bearer token expires every one hour. 
+					So you should obtain and use new gcloud access token every hour.
+					Instead obtain KEY JSON File from your service account and keep the file in
+					the same folder as pom.xml and refer to that file example command is as below
+					mvn clean install -P eval -Dfile=apigee-org-name-546ty.json -Dorg-your-apigee-org -Denv=eval
+				-->
+				<!-- <apigee.serviceaccount.file>${file}</apigee.serviceaccount.file> -->
+                <apigee.options>override</apigee.options>
+                <apigee.googletoken.email>${googleTokenEmail}</apigee.googletoken.email>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>prod</id>
+            <properties>
+                <apigee.profile>prod</apigee.profile>
+                <apigee.hosturl>https://apigee.googleapis.com</apigee.hosturl>
+                <apigee.apiversion>v1</apigee.apiversion>
+                <apigee.org>${org}</apigee.org>
+                <apigee.env>${env}</apigee.env>
+                <apigee.space>${space}</apigee.space>
+                <apigee.authtype>oauth</apigee.authtype>
+                <apigee.bearer>${bearer}</apigee.bearer>
+                <apigee.serviceaccount.file>${file}</apigee.serviceaccount.file>
+                <apigee.options>override</apigee.options>
+                <apigee.googletoken.email>${googleTokenEmail}</apigee.googletoken.email>
+            </properties>
+        </profile>
+    </profiles>
+</project>

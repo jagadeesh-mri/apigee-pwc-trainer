@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<VerifyJWT continueOnError="false" enabled="true" name="JWT-verify-jwt">
+  <DisplayName>JWT-verify-jwt</DisplayName>
+  <Algorithm>HS256</Algorithm>
+  <Source>request.header.jwt-token</Source>
+  <SecretKey>
+    <Value ref="private.jwtKey"/>
+  </SecretKey>
+  <Subject>make-my-trip</Subject>
+  <Issuer>apigee-x</Issuer>
+  <Audience>hello-world</Audience>
+</VerifyJWT>
